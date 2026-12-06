@@ -1,22 +1,65 @@
 const INPUT: &str = include_str!("input");
+const PATTERN: &str = "roygbv";
 
 pub fn run() {
-    let mut numbers: Vec<(u32, u32)> = vec![];
+    part1::run();
+    part2::run();
+}
 
-    for line in INPUT.lines() {
-        let number = line.parse::<u32>().unwrap();
-        let mut found = numbers
-            .iter_mut()
-            .find(|(number_, _frequency)| *number_ == number);
+mod part1 {
+    use super::*;
 
-        if let Some((_, frequency)) = &mut found {
-            *frequency += 1;
-        } else {
-            numbers.push((number, 1));
+    pub fn run() {
+        let mut total_steps = 0;
+        for c in INPUT.chars() {
+            total_steps += steps_to_next_waypoint(&PATTERN, total_steps, c)
         }
+        println!("[part1] Total steps: {total_steps}!");
     }
 
-    numbers.sort_by(|(_an, af), (_bn, bf)| af.cmp(bf));
-    let top_three_product: u32 = numbers.iter().take(3).map(|(n, _f)| n).product();
-    println!("Answer: {top_three_product}");
+    pub fn steps_to_next_waypoint(pattern: &str, total_steps: usize, next_waypoint: char) -> usize {
+        let mut steps_to_waypoint = 0;
+        let pattern_chars = pattern.chars().collect::<Vec<char>>();
+        loop {
+            let index = (total_steps + 1 + steps_to_waypoint) % pattern.len();
+            steps_to_waypoint += 1;
+            if next_waypoint == pattern_chars[index] {
+                break;
+            }
+        }
+        steps_to_waypoint
+    }
+}
+
+mod part2 {
+    use super::*;
+
+    pub fn run() {
+        let input = rearrange_input(&INPUT, &PATTERN);
+        let mut total_steps = 0;
+        for c in input.chars() {
+            total_steps += part1::steps_to_next_waypoint(&PATTERN, total_steps, c)
+        }
+        println!("[part2] Total steps: {total_steps}!");
+    }
+
+    fn rearrange_input(input: &str, pattern: &str) -> String {
+        let mut rearranged_input = input.chars().collect::<Vec<char>>();
+        rearranged_input.sort_by(|ac, bc| {
+            let a_weight = distance_to_root(*ac, pattern);
+            let b_weight = distance_to_root(*bc, pattern);
+            Ord::cmp(&b_weight, &a_weight)
+        });
+        rearranged_input.iter().collect()
+    }
+
+    fn distance_to_root(root: char, pattern: &str) -> usize {
+        let len = pattern.len();
+        let chars  = pattern.chars().collect::<Vec<char>>();
+        let mut distance = len;
+        while root != chars[distance % len] {
+            distance -= 1;
+        }
+        distance
+    }
 }

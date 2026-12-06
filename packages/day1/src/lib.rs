@@ -18,5 +18,9 @@ pub fn run() {
 
     numbers.sort_by(|(_an, af), (_bn, bf)| bf.cmp(af));
     let top_three_product: u32 = numbers.iter().take(3).map(|(n, _f)| n).product();
-    println!("Answer: {top_three_product}");
+    println!("Answer (1): {top_three_product}");
+
+    numbers.sort_by(|(_an, af), (_bn, bf)| af.cmp(bf));
+    let top_three_product: u32 = numbers.iter().take(3).map(|(n, _f)| n).product();
+    println!("Answer (2): {top_three_product}");
 }
